@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Notificações</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#0f172a;
+color:white;
+}
+
+header{
+background:#111827;
+padding:20px;
+font-size:25px;
+font-weight:bold;
+text-align:center;
+border-bottom:1px solid #333;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+padding:20px;
+}
+
+.cards{
+
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:15px;
+margin-bottom:25px;
+
+}
+
+.card{
+
+background:#1e293b;
+padding:20px;
+border-radius:12px;
+
+}
+
+.card h2{
+
+font-size:35px;
+margin-top:10px;
+
+}
+
+.form{
+
+background:#1e293b;
+padding:20px;
+border-radius:12px;
+
+}
+
+.form h2{
+
+margin-bottom:20px;
+
+}
+
+input,
+textarea,
+select{
+
+width:100%;
+padding:12px;
+margin-bottom:15px;
+border:none;
+border-radius:8px;
+background:#334155;
+color:white;
+
+}
+
+textarea{
+
+height:120px;
+resize:none;
+
+}
+
+button{
+
+padding:15px;
+background:#2563eb;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-size:17px;
+color:white;
+font-weight:bold;
+
+}
+
+button:hover{
+
+background:#1d4ed8;
+
+}
+
+table{
+
+width:100%;
+margin-top:30px;
+border-collapse:collapse;
+
+}
+
+th{
+
+background:#2563eb;
+padding:15px;
+
+}
+
+td{
+
+background:#1e293b;
+padding:12px;
+text-align:center;
+border-bottom:1px solid #333;
+
+}
+
+.status{
+
+padding:6px 12px;
+border-radius:20px;
+font-size:13px;
+
+}
+
+.pendente{
+
+background:orange;
+color:black;
+
+}
+
+.enviada{
+
+background:limegreen;
+
+}
+
+.cancelada{
+
+background:red;
+
+}
+
+@media(max-width:700px){
+
+table{
+
+font-size:13px;
+
+}
+
+}
+
+</style>
+
+</head>
+<body>
+
+<header>
+
+PAINEL DE NOTIFICAÇÕES
+
+</header>
+
+<div class="container">
+
+<div class="cards">
+
+<div class="card">
+
+Notificações
+
+<h2 id="total">0</h2>
+
+</div>
+
+<div class="card">
+
+Pendentes
+
+<h2 id="pendentes">0</h2>
+
+</div>
+
+<div class="card">
+
+Enviadas
+
+<h2 id="enviadas">0</h2>
+
+</div>
+
+<div class="card">
+
+Canceladas
+
+<h2 id="canceladas">0</h2>
+
+</div>
+
+</div>
+
+<div class="form">
+
+<h2>Nova Notificação</h2>
+
+<input id="titulo" placeholder="Título">
+
+<textarea id="mensagem" placeholder="Mensagem"></textarea>
+
+<input id="imagem" placeholder="URL da imagem (opcional)">
+
+<input id="link" placeholder="Link para abrir (opcional)">
+
+<input type="date" id="data">
+
+<input type="time" id="hora">
+
+<select id="prioridade">
+<option>Normal</option>
+<option>Urgente</option>
+</select>
+
+<button onclick="criar()">AGENDAR NOTIFICAÇÃO</button>
+
+</div>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Título</th>
+
+<th>Data</th>
+
+<th>Hora</th>
+
+<th>Status</th>
+
+</tr>
+
+</thead>
+
+<tbody id="lista">
+
+</tbody>
+
+</table>
+
+</div>
+
+<script>
+
+let notificacoes=[];
+
+function atualizar(){
+
+document.getElementById("lista").innerHTML="";
+
+let pendentes=0;
+let enviadas=0;
+let canceladas=0;
+
+notificacoes.forEach(n=>{
+
+if(n.status=="Pendente") pendentes++;
+if(n.status=="Enviada") enviadas++;
+if(n.status=="Cancelada") canceladas++;
+
+document.getElementById("lista").innerHTML+=`
+
+<tr>
+
+<td>${n.titulo}</td>
+
+<td>${n.data}</td>
+
+<td>${n.hora}</td>
+
+<td>
+
+<span class="status ${n.status.toLowerCase()}">
+
+${n.status}
+
+</span>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+document.getElementById("total").innerHTML=notificacoes.length;
+document.getElementById("pendentes").innerHTML=pendentes;
+document.getElementById("enviadas").innerHTML=enviadas;
+document.getElementById("canceladas").innerHTML=canceladas;
+
+}
+
+function criar(){
+
+const titulo=document.getElementById("titulo").value;
+const mensagem=document.getElementById("mensagem").value;
+const imagem=document.getElementById("imagem").value;
+const link=document.getElementById("link").value;
+const data=document.getElementById("data").value;
+const hora=document.getElementById("hora").value;
+const prioridade=document.getElementById("prioridade").value;
+
+if(!titulo || !mensagem || !data || !hora){
+
+alert("Preencha todos os campos obrigatórios.");
+
+return;
+
+}
+
+notificacoes.push({
+
+titulo,
+mensagem,
+imagem,
+link,
+data,
+hora,
+prioridade,
+status:"Pendente"
+
+});
+
+atualizar();
+
+document.querySelectorAll("input,textarea").forEach(c=>c.value="");
+
+alert("Notificação criada com sucesso.");
+
+}
+
+atualizar();
+
+</script>
+
+</body>
+</html>
